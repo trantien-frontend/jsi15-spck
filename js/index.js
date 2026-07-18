@@ -1,4 +1,4 @@
-import {
+﻿import {
   collection,
   doc,
   setDoc,
@@ -16,44 +16,40 @@ import {
 import { CLOUD_URL, ROLE_ACCOUNT, STORAGE_KEY } from "./const.js";
 import { handleShowToast, initHeader, renderCartCount } from "./common.js";
 
-// ==========================================
-// TRANG CHỦ – LOGIC HIỂN THỊ TRANG CHỦ (INDEX PAGE LOGIC)
-// ==========================================
 
-// Biến lưu trữ danh sách sản phẩm lấy từ DB
 let allProducts = [];
 
-// CHỨC NĂNG 1: Lấy danh sách sản phẩm từ database Firestore
+// Hàm này lấy danh sách sản phẩm từ Firestore để hiện ở trang chủ.
 const renderProducts = async () => {
-  // 1. Tạo tham chiếu tới collection "products" trên database
+  // collection(db, "products") trỏ tới bảng/collection products trong Firebase.
   const productsRef = collection(db, "products");
 
-  // 2. Tạo câu truy vấn sắp xếp sản phẩm mới thêm lên đầu
+  // orderBy("createdAt", "desc") sắp xếp sản phẩm mới thêm lên trước.
   const q = query(productsRef, orderBy("createdAt", "desc"));
 
-  // 3. Gọi API lấy danh sách tài liệu sản phẩm
+  // getDocs(q) gửi truy vấn lên Firebase và trả về danh sách document.
   const snapshot = await getDocs(q);
 
-  // 4. Map dữ liệu về dạng mảng đối tượng
+  // Chuyển dữ liệu Firebase thành mảng object để dễ render ra HTML.
   allProducts = snapshot.docs.map((doc) => ({
     id: doc.id,
     ...doc.data(),
   }));
 
-  // 5. Hiển thị danh sách truyện ra trang chủ
   displayProducts(allProducts);
 };
 
-// CHỨC NĂNG 2: Render giao diện card sản phẩm ra trang chủ (Giới hạn 4 sản phẩm nổi bật)
+// Hàm này nhận danh sách sản phẩm và vẽ các card truyện ra giao diện.
 const displayProducts = (productList) => {
   const divParent = document.querySelector("#truyen-noi-bat-list");
 
+  // Nếu database chưa có sản phẩm thì báo cho người dùng biết.
   if (productList.length === 0) {
     divParent.innerHTML = `<div class="col-12 text-center py-4">Không tìm thấy truyện nào.</div>`;
     return;
   }
 
-  // Lọc lấy 4 sản phẩm đầu tiên (.slice(0, 4)) để làm phần "Sản phẩm nổi bật"
+  // Trang chủ chỉ hiện 4 sản phẩm đầu tiên để giao diện gọn hơn.
   const htmls = productList.slice(0, 4).map((product) => {
     const {
       productName,
@@ -67,7 +63,7 @@ const displayProducts = (productList) => {
     <div class="col-lg-3 col-md-4 col-sm-6 col-6">
                 <a href="detail.html?id=${product.id}" class="box-manga">
                   <div class="box-manga-img">
-                    <img src="${imageURL || "/imgs/default-cover.jpg"}" alt="${productName}" />
+                    <img src="${imageURL || "./imgs/default-cover.jpg"}" alt="${productName}" />
                     <div class="manga-overlay">
                       <i class="fa-solid fa-cart-shopping"></i> Thêm vào giỏ
                     </div>
@@ -88,13 +84,10 @@ const displayProducts = (productList) => {
   `;
   });
 
-  // Chèn chuỗi HTML thẻ truyện vào phần tử cha
+  // join("") ghép các card thành một chuỗi HTML rồi đưa vào trang.
   divParent.innerHTML = htmls.join("");
 };
 
-// ==========================================
-// KHỞI CHẠY TRANG CHỦ
-// ==========================================
 renderProducts(); // Gọi database và tải dữ liệu lên trang chủ
 initHeader(); // Khởi tạo menu di động
 renderCartCount(); // Hiển thị số lượng giỏ hàng trên icon giỏ hàng ở đầu trang

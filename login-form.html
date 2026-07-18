@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Đăng nhập – Meraki Bookstore</title>
     <meta name="description" content="Đăng nhập vào tài khoản Meraki Bookstore để theo dõi đơn đặt hàng và lưu sản phẩm yêu thích." />
-    <link rel="stylesheet" href="/css/main-form.css" />
+    <link rel="stylesheet" href="./css/main-form.css" />
     <!-- bootstrap-start -->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
@@ -43,39 +43,23 @@
               <nav class="main-nav">
                 <ul>
                   <li><a href="index.html">Trang chủ</a></li>
-                  <li class="has-dropdown">
-                    <a href="#">Thể loại <i class="fa-solid fa-chevron-down fa-xs"></i></a>
-                    <ul class="dropdown-menu-custom">
-                      <li><a href="#">Action / Phiêu lưu</a></li>
-                      <li><a href="#">Romance / Tình cảm</a></li>
-                      <li><a href="#">Fantasy / Huyền ảo</a></li>
-                      <li><a href="#">Horror / Kinh dị</a></li>
-                      <li><a href="#">Comedy / Hài hước</a></li>
-                      <li><a href="#">Xem tất cả</a></li>
-                    </ul>
-                  </li>
-                  <li><a href="#">Bán chạy</a></li>
-                  <li><a href="#">Hàng mới về</a></li>
-                  <li><a href="#">Trọn bộ</a></li>
-                  <li><a href="#">Khuyến mãi</a></li>
+                  <li><a href="products.html">Danh sách truyện</a></li>
+                  <li><a href="cart.html">Giỏ hàng</a></li>
                 </ul>
               </nav>
 
               <div class="header-right">
-                <div class="search-group">
-                  <input type="text" class="search-bar" name="search-bar" id="search-bar" placeholder="Tìm kiếm sách..." />
-                  <button type="submit" class="search-button" id="search-btn">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                  </button>
-                </div>
-                <a href="#" class="cart-icon" id="cart-icon" aria-label="Giỏ hàng">
-                  <i class="fa-solid fa-cart-shopping"></i>
-                  <span class="cart-count">3</span>
-                </a>
                 <div class="header-icon">
-                  <a href="./login-form.html" class="header-user-link">
-                    <i class="fa-solid fa-user"></i>
-                  </a>
+                  <i id="user-icon" class="fa-solid fa-user"></i>
+                  <ul class="user-info">
+                    <li class="signbtn"><a href="./login-form.html"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</a></li>
+                    <li class="signbtn"><a href="./signup-form.html"><i class="fa-solid fa-user-plus"></i> Đăng ký</a></li>
+                    <li class="divider"></li>
+                    <li><a href="#"><i class="fa-solid fa-clock-rotate-left"></i> Đơn hàng của tôi</a></li>
+                    <li><a href="#"><i class="fa-solid fa-heart"></i> Danh sách yêu thích</a></li>
+                    <li class="divider"></li>
+                    <li><a href="admin.html"><i class="fa-solid fa-gear"></i> Quản trị</a></li>
+                  </ul>
                 </div>
                 <button class="hamburger" id="hamburger-btn" aria-label="Menu">
                   <span></span><span></span><span></span>
@@ -235,6 +219,6 @@
       integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
       crossorigin="anonymous"
     ></script>
-    <script type="module" src="/js/login.js"></script>
+    <script type="module" src="./js/login.js"></script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-import {
+﻿import {
   collection,
   doc,
   setDoc,
@@ -17,20 +17,33 @@ import {
 import { CLOUD_URL, ROLE_ACCOUNT, STORAGE_KEY } from "./const.js";
 import { handleShowToast, renderCartCount, initHeader } from "./common.js";
 
-// CHỨC NĂNG 1: Đọc tham số "id" từ URL (Query String)
-// Ví dụ: detail.html?id=zXyW -> lấy ra "zXyW"
 const params = new URLSearchParams(window.location.search);
+// Lấy id sản phẩm trên URL, ví dụ detail.html?id=abc123.
 const id = params.get("id");
 
-// Nếu không tìm thấy id trên URL, hiển thị thông báo lỗi
-if (!id) {
-  document.querySelector(".detail-desc").innerHTML =
-    `<p style="color:red;">Không tìm thấy sản phẩm. <a href="products.html">Quay lại danh sách</a></p>`;
-}
+// Hàm này dùng khi không tìm thấy sản phẩm hoặc tải dữ liệu bị lỗi.
+const showDetailMessage = (message) => {
+  const divImgWrap = document.querySelector(".detail-img-wrap");
+  const divVolumeThumbs = document.querySelector(".volume-thumbs");
+  const divDetailDesc = document.querySelector(".detail-desc");
+  const divDetailSidebar = document.querySelector(".detail-info-sidebar");
+  const divDetailsynopsis = document.querySelector(".detail-synopsis");
 
-// CHỨC NĂNG 2: Xử lý thêm sản phẩm vào giỏ hàng (LocalStorage)
+  if (divImgWrap) divImgWrap.innerHTML = "";
+  if (divVolumeThumbs) divVolumeThumbs.innerHTML = "";
+  if (divDetailSidebar) divDetailSidebar.innerHTML = "";
+  if (divDetailsynopsis) divDetailsynopsis.innerHTML = "";
+  if (divDetailDesc) {
+    divDetailDesc.innerHTML = `
+      <p class="mb-3">${message}</p>
+      <a href="products.html" class="btn btn-warning fw-semibold">Quay lại danh sách</a>
+    `;
+  }
+};
+
+// Hàm này thêm sản phẩm đang xem vào giỏ hàng trong localStorage.
 const handleAddCart = (product, quantity) => {
-  // Lấy danh sách giỏ hàng hiện tại từ LocalStorage (nếu chưa có thì khởi tạo mảng rỗng)
+  // Đọc giỏ hàng cũ; nếu chưa có thì tạo mảng rỗng.
   const cart = JSON.parse(localStorage.getItem("cart")) || [];
 
   const cartItem = {
@@ -38,21 +51,21 @@ const handleAddCart = (product, quantity) => {
     quantity: quantity,
   };
 
-  // Kiểm tra xem sản phẩm này đã tồn tại trong giỏ hàng chưa
+  // Tìm xem sản phẩm này đã có trong giỏ hàng chưa.
   const existProduct = cart.find((item) => item.id === product.id);
 
   if (existProduct) {
-    // Nếu có rồi, kiểm tra xem tổng số lượng mua mới + cũ có vượt quá số lượng tồn kho trong DB không
+    // Nếu cộng thêm mà vượt quá tồn kho thì dừng lại.
     if (existProduct.quantity + quantity > product.productQuantity) {
       handleShowToast("Error", "Số lượng vượt quá tồn kho!", new Date());
       return;
     }
 
-    // Nếu không vượt quá, thực hiện cộng dồn số lượng
+    // Nếu không vượt quá tồn kho thì cộng dồn số lượng vào sản phẩm cũ.
     existProduct.quantity += quantity;
     handleShowToast("Message", "Đã cập nhật số lượng giỏ hàng", new Date());
   } else {
-    // Nếu chưa có, push sản phẩm mới vào mảng giỏ hàng
+    // Nếu sản phẩm chưa có trong giỏ thì thêm mới vào mảng cart.
     cart.push(cartItem);
     handleShowToast(
       "Success",
@@ -61,26 +74,40 @@ const handleAddCart = (product, quantity) => {
     );
   }
 
-  // Lưu lại giỏ hàng mới vào LocalStorage dưới dạng chuỗi JSON
+  // Lưu giỏ hàng lại dưới dạng chuỗi JSON vì localStorage chỉ lưu được string.
   localStorage.setItem("cart", JSON.stringify(cart));
 
-  // Cập nhật lại số lượng hiển thị trên icon giỏ hàng ở header
+  // Cập nhật số lượng trên icon giỏ hàng ở header.
   renderCartCount();
 };
 
-// CHỨC NĂNG 3: Lấy thông tin chi tiết của truyện từ Firestore Database và hiển thị lên UI
+// Hàm này lấy chi tiết sản phẩm từ Firestore rồi vẽ lên trang detail.
 const renderDetailProduct = async () => {
-  // 1. Tạo tham chiếu tới tài liệu (document) cụ thể dựa theo "id" trên Firestore
-  const productRef = doc(db, "products", id);
-  const snapshot = await getDoc(productRef);
-
-  // Kiểm tra tài liệu có tồn tại trên Database không
-  if (!snapshot.exists()) {
-    console.log("Không tìm thấy sản phẩm");
+  if (!id) {
+    // Nếu không có id trên URL thì không biết phải lấy sản phẩm nào.
+    showDetailMessage("Không tìm thấy sản phẩm.");
     return;
   }
 
-  // Gộp document ID và dữ liệu trường lại thành một đối tượng sản phẩm duy nhất
+  let snapshot;
+  try {
+    // doc(db, "products", id) trỏ tới đúng document sản phẩm theo id.
+    const productRef = doc(db, "products", id);
+    // getDoc() lấy dữ liệu của một document cụ thể.
+    snapshot = await getDoc(productRef);
+  } catch (error) {
+    console.error("Lỗi tải sản phẩm:", error);
+    showDetailMessage("Không tải được thông tin sản phẩm.");
+    return;
+  }
+
+  if (!snapshot.exists()) {
+    // exists() kiểm tra document đó có thật trong Firebase không.
+    showDetailMessage("Sản phẩm không tồn tại.");
+    return;
+  }
+
+  // Gộp id của document với dữ liệu sản phẩm để dùng khi render.
   const product = { id: snapshot.id, ...snapshot.data() };
   const {
     imageURL,
@@ -93,27 +120,32 @@ const renderDetailProduct = async () => {
     productsDesc,
     nxbProduct,
   } = product;
+  const tags = Array.isArray(productTags) ? productTags : [];
+  // Đổi số lượng về kiểu number để so sánh khi tăng/giảm giỏ hàng.
+  const stock = Number(productQuantity) || 0;
 
-  // 2. Render Breadcrumb điều hướng (Trang chủ > Thể loại > Tên Truyện)
   const navTag = document.querySelector("#tag");
   const sepTag = document.querySelector("#sep-tag");
   const current = document.querySelector("#current");
 
   current.textContent = product.productName;
 
-  if (product.productTags.length > 0) {
-    navTag.textContent = product.productTags[0];
+  // Nếu sản phẩm có tag thể loại thì hiện tag đầu tiên trên breadcrumb.
+  if (tags.length > 0) {
+    navTag.textContent = tags[0];
+    navTag.classList.remove("d-none");
+    sepTag.classList.remove("d-none");
   } else {
-    navTag.style.display = "none";
-    sepTag.style.display = "none";
+    navTag.classList.add("d-none");
+    sepTag.classList.add("d-none");
   }
 
-  // 3. Render phần Ảnh bìa sách bên trái
   const divImgWrap = document.querySelector(".detail-img-wrap");
   const divVolumeThumbs = document.querySelector(".volume-thumbs");
+  // Render ảnh bìa sản phẩm; nếu thiếu ảnh thì dùng ảnh mặc định.
   divImgWrap.innerHTML = `
     <img
-      src="${imageURL}"
+      src="${imageURL || "./imgs/main-picture.png"}"
       alt="${productName}"
       class="detail-cover"
     />
@@ -124,8 +156,8 @@ const renderDetailProduct = async () => {
 
   divVolumeThumbs.innerHTML = ``; // Bỏ qua ảnh phụ ảo
 
-  // 4. Render phần thông tin giá, mô tả, nút mua và bộ chọn số lượng ở giữa
   const divDetailDesc = document.querySelector(".detail-desc");
+  // Render tên truyện, tác giả, giá, tình trạng kho và nút thao tác.
   divDetailDesc.innerHTML = `
     <h1>${productName}</h1>
     <p class="alt-title">Tác giả: ${productAuthor}</p>
@@ -133,7 +165,7 @@ const renderDetailProduct = async () => {
     <!-- Trạng thái kho -->
     <div class="detail-rating-row">
       <span class="sold-count">
-        Tình trạng: <strong>${productQuantity > 0 ? "Còn hàng" : "Hết hàng"}</strong>
+        Tình trạng: <strong>${stock > 0 ? "Còn hàng" : "Hết hàng"}</strong>
       </span>
     </div>
 
@@ -156,12 +188,12 @@ const renderDetailProduct = async () => {
             id="qty-input"
             value="1"
             min="1"
-            max="${productQuantity}"
+            max="${stock}"
           />
           <button class="qty-btn" id="qty-plus">
             <i class="fa-solid fa-plus"></i>
           </button>
-          <span class="qty-stock">Còn ${productQuantity} sản phẩm trong kho</span>
+          <span class="qty-stock">Còn ${stock} sản phẩm trong kho</span>
         </div>
       </div>
     </div>
@@ -177,22 +209,21 @@ const renderDetailProduct = async () => {
     </div>
   `;
 
-  // Lấy các phần tử nút số lượng và nút mua vừa render ra
   const qtyInput = document.querySelector("#qty-input");
   const qtyMinusBtn = document.querySelector("#qty-minus");
   const qtyPlusBtn = document.querySelector("#qty-plus");
   const btnBuy = document.querySelector(".btn-buy");
   const btnCart = document.querySelector(".btn-cart");
 
-  // Xử lý nút tăng số lượng (+)
+  // Nút cộng chỉ tăng khi số lượng chưa vượt quá tồn kho.
   qtyPlusBtn.addEventListener("click", () => {
-    if (Number(qtyInput.value) >= productQuantity) {
+    if (Number(qtyInput.value) >= stock) {
       return; // Không cho tăng quá số lượng tồn kho
     }
     qtyInput.value = Number(qtyInput.value) + 1;
   });
 
-  // Xử lý nút giảm số lượng (-)
+  // Nút trừ chỉ giảm tới 1, không cho xuống 0.
   qtyMinusBtn.addEventListener("click", () => {
     if (Number(qtyInput.value) <= 1) {
       return; // Không cho giảm xuống dưới 1
@@ -200,16 +231,16 @@ const renderDetailProduct = async () => {
     qtyInput.value = Number(qtyInput.value) - 1;
   });
 
-  // Gắn sự kiện click cho nút "Thêm vào giỏ hàng"
+  // Khi bấm thêm vào giỏ, lấy số lượng trong input rồi gọi handleAddCart().
   btnCart.addEventListener("click", () => {
     handleAddCart(product, Number(qtyInput.value));
   });
 
-  // CHẶN BẤM / VÔ HIỆU HÓA form nếu sản phẩm đã hết hàng trong DB (tồn kho = 0)
-  if (productQuantity > 0) {
+  // Nếu hết hàng thì khóa input và các nút mua để không thêm vào giỏ được.
+  if (stock > 0) {
     qtyInput.value = 1;
     qtyInput.min = 1;
-    qtyInput.max = productQuantity;
+    qtyInput.max = stock;
   } else {
     qtyInput.value = 0;
     qtyMinusBtn.disabled = true;
@@ -219,8 +250,8 @@ const renderDetailProduct = async () => {
     qtyInput.disabled = true;
   }
 
-  // 5. Render thông tin chi tiết vào sidebar bên phải (Tác giả, Thể loại, NXB)
   const divDetailSidebar = document.querySelector(".detail-info-sidebar");
+  // Render bảng thông tin phụ như thể loại, tác giả, nhà xuất bản.
   divDetailSidebar.innerHTML = `
     <div class="info-card">
       <h4 class="info-card-title">
@@ -231,7 +262,7 @@ const renderDetailProduct = async () => {
           <tr>
             <td class="label">Thể loại</td>
             <td>
-              ${productTags.map((tag) => `<span class="genre-pill">${tag}</span>`).join(", ")}
+              ${tags.map((tag) => `<span class="genre-pill">${tag}</span>`).join(", ") || "Đang cập nhật"}
             </td>
           </tr>
           <tr>
@@ -247,17 +278,14 @@ const renderDetailProduct = async () => {
     </div>
   `;
 
-  // 6. Render phần Tóm tắt/Mô tả cốt truyện ở dưới cùng
   const divDetailsynopsis = document.querySelector(".detail-synopsis");
+  // Render mô tả sản phẩm ở cuối trang.
   divDetailsynopsis.innerHTML = `
     <h4><i class="fa-solid fa-file-lines"></i> Mô tả sản phẩm</h4>
     <p>${productsDesc || "Chưa có mô tả chi tiết cho sản phẩm này."}</p>
   `;
 };
 
-// ==========================================
-// KHỞI CHẠY TRANG CHI TIẾT
-// ==========================================
 renderDetailProduct(); // Lấy chi tiết sản phẩm và vẽ giao diện
 initHeader(); // Khởi tạo menu di động
 renderCartCount(); // Hiển thị số lượng giỏ hàng hiện tại

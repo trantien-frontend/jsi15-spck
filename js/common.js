@@ -1,14 +1,15 @@
-import { ROLE_ACCOUNT, STORAGE_KEY } from "./const.js";
+﻿import { ROLE_ACCOUNT, STORAGE_KEY } from "./const.js";
 
-// CHỨC NĂNG 1: Hiển thị thông báo Toast nhỏ (Popup Toast)
+
+// Hàm dùng chung để hiện thông báo nhỏ bằng Bootstrap Toast.
 export function handleShowToast(title, message, time) {
   const toast = document.getElementById("liveToast");
 
-  // 1. Gán tiêu đề thông báo
+  // Gắn tiêu đề thông báo.
   const titleToast = toast.querySelector(".me-auto");
   titleToast.innerHTML = title;
 
-  // 2. Định dạng hiển thị ngày giờ Việt Nam
+  // Định dạng thời gian theo kiểu Việt Nam.
   const timeContent = toast.querySelector("small");
   const options = {
     year: "numeric",
@@ -22,58 +23,55 @@ export function handleShowToast(title, message, time) {
   const formattedDate = time.toLocaleString("vi-VN", options);
   timeContent.innerHTML = formattedDate;
 
-  // 3. Gán nội dung thông báo chính
+  // Gắn nội dung chính của thông báo.
   const content = toast.querySelector(".toast-body");
   content.innerHTML = message;
 
-  // 4. Kích hoạt hiển thị Toast bằng Bootstrap JS
+  // Dùng Bootstrap để mở toast trên màn hình.
   const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toast);
   toastBootstrap.show();
 }
 
-// CHỨC NĂNG 2: Tính toán và hiển thị tổng số lượng sản phẩm trong giỏ hàng (Cart Badge)
+// Hàm này tính tổng số lượng sản phẩm trong giỏ và hiện lên icon giỏ hàng.
 export const renderCartCount = () => {
-  // Lấy dữ liệu giỏ hàng từ LocalStorage
+  // Nếu chưa có cart trong localStorage thì dùng mảng rỗng.
   const cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-  // Tính tổng số lượng (dùng hàm reduce để cộng dồn quantity của các item)
+  // reduce cộng dồn quantity của từng sản phẩm trong giỏ.
   const totalQuantity = cart.reduce((sum, item) => {
     return sum + item.quantity;
   }, 0);
 
-  // Hiển thị số lượng lên badge ".cart-count" (nếu có trên màn hình)
   const cartCount = document.querySelector(".cart-count");
   if (cartCount) {
     cartCount.textContent = totalQuantity;
   }
 };
 
-// CHỨC NĂNG 3: Khởi tạo thanh Header (Đăng nhập, Đăng xuất, Phân quyền Admin)
+// Hàm này dựng menu user trên header theo trạng thái đăng nhập.
 export const initHeader = () => {
   const headerIconDiv = document.querySelector(".header-icon");
   if (!headerIconDiv) return;
 
-  // 1. Kiểm tra tài khoản đã đăng nhập trong localStorage
   const userLogged = JSON.parse(localStorage.getItem(STORAGE_KEY.account));
   let isLoggedIn = false;
   let username = "";
   let role = "";
 
   if (userLogged) {
-    // Nếu phiên đăng nhập vẫn còn hạn hiệu lực
+    // session là thời gian hết hạn đăng nhập, lưu bằng mili-giây.
     if (userLogged.session > Date.now()) {
       isLoggedIn = true;
       username = userLogged.username || userLogged.email;
       role = userLogged.role;
     } else {
-      // Hết hạn phiên thì xóa tài khoản khỏi localStorage
       localStorage.removeItem(STORAGE_KEY.account);
     }
   }
 
-  // 2. Dựng chuỗi HTML Dropdown Menu dựa theo trạng thái đăng nhập
   let dropdownHTML = "";
   if (isLoggedIn) {
+    // Đã đăng nhập thì hiện tên user, nút đăng xuất và link admin nếu là admin.
     dropdownHTML = `
       <ul class="user-info">
         <li style="padding: 10px 16px; font-weight: 600; color: #e5a030; font-size: 14px; border-bottom: 1px solid #f0f0f0;">
@@ -91,6 +89,7 @@ export const initHeader = () => {
       </ul>
     `;
   } else {
+    // Chưa đăng nhập thì hiện link đăng nhập và đăng ký.
     dropdownHTML = `
       <ul class="user-info">
         <li class="signbtn"><a href="./login-form.html"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</a></li>
@@ -99,14 +98,13 @@ export const initHeader = () => {
     `;
   }
 
-  // 3. Chèn giao diện Dropdown Menu vào Header
   const existingUserInfo = headerIconDiv.querySelector(".user-info");
   if (existingUserInfo) {
     existingUserInfo.remove();
   }
+  // Chèn menu mới vào cuối phần icon header.
   headerIconDiv.insertAdjacentHTML("beforeend", dropdownHTML);
 
-  // 4. Xử lý đóng/mở (toggle) Dropdown Menu khi click vào biểu tượng User
   const userIcon = document.getElementById("user-icon");
   const userInfoMenu = headerIconDiv.querySelector(".user-info");
 
@@ -116,7 +114,6 @@ export const initHeader = () => {
       userInfoMenu.classList.toggle("show");
     });
 
-    // Bấm ra vùng ngoài menu thì tự động ẩn Dropdown đi
     document.addEventListener("click", () => {
       userInfoMenu.classList.remove("show");
     });
@@ -126,12 +123,11 @@ export const initHeader = () => {
     });
   }
 
-  // 5. Xử lý nút ĐĂNG XUẤT (Logout)
   const btnLogout = document.getElementById("btn-logout");
   if (btnLogout) {
     btnLogout.addEventListener("click", (e) => {
       e.preventDefault();
-      // Xóa thông tin đăng nhập trong LocalStorage
+      // Đăng xuất bằng cách xóa thông tin account khỏi localStorage.
       localStorage.removeItem(STORAGE_KEY.account);
       handleShowToast("Thông báo", "Đăng xuất thành công!", new Date());
 

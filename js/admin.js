@@ -1,4 +1,4 @@
-import {
+﻿import {
   collection,
   doc,
   setDoc,
@@ -16,48 +16,42 @@ import {
 import { CLOUD_URL, ROLE_ACCOUNT, STORAGE_KEY } from "./const.js";
 import { handleShowToast } from "./common.js";
 
-// ID của sản phẩm đang chỉnh sửa (null nếu đang ở chế độ Thêm mới)
 let editingID = null;
 
-// Element hiển thị hình ảnh xem trước trong Modal Form
 const previewImage = document.querySelector("#preview-image");
 
-// =========================================================
-// KIỂM TRA BẢO MẬT & PHÂN QUYỀN TRUY CẬP (MIDDLEWARE)
-// =========================================================
+
 const currentAdmin = JSON.parse(localStorage.getItem(STORAGE_KEY.account));
 
-// 1. Chặn nếu chưa đăng nhập hoặc hết hạn phiên
+// Trang admin yêu cầu đăng nhập, nếu chưa đăng nhập hoặc hết phiên thì về login.
 if (!currentAdmin || currentAdmin.session < Date.now()) {
   localStorage.removeItem(STORAGE_KEY.account);
   window.location.href = "./login-form.html";
 }
 
-// 2. Chặn nếu tài khoản đăng nhập không phải vai trò Admin
+// Nếu tài khoản không phải admin thì không cho vào trang quản trị.
 if (currentAdmin && currentAdmin.role !== ROLE_ACCOUNT.admin) {
   window.location.href = "./index.html";
 }
 
-// Lấy các element form quản lý sản phẩm
 const productForm = document.querySelector("#product-form");
 const saveProduct = document.querySelector(".btn-modal-save");
 const modalTitle = document.querySelector("#modal-title");
 const productModal = document.querySelector("#productModal");
 
-// =========================================================
-// CHỨC NĂNG 1: Upload hình ảnh lên Cloudinary
-// =========================================================
+// Hàm upload ảnh bìa lên Cloudinary và trả về link ảnh.
 const handleUploadImageProduct = async (imageFile) => {
-  // Nếu không chọn file, trả về chuỗi trống
+  // Nếu chưa chọn file ảnh thì trả về chuỗi rỗng.
   if (!imageFile || !imageFile.name) {
     return " ";
   }
 
   const formData = new FormData();
+  // FormData dùng để gửi file ảnh lên Cloudinary bằng fetch.
   formData.append("file", imageFile);
   formData.append("upload_preset", "jsi15_preset"); // Preset cấu hình trên Cloudinary
 
-  // Gọi API upload bằng phương thức POST
+  // Gửi request POST tới Cloudinary.
   const response = await fetch(CLOUD_URL, {
     method: "POST",
     body: formData,
@@ -65,22 +59,23 @@ const handleUploadImageProduct = async (imageFile) => {
 
   const data = await response.json();
 
+  // Nếu upload thất bại thì không lưu link ảnh.
   if (!response.ok) {
     console.log("upload failed", data);
     return " ";
   }
 
-  // Trả về đường dẫn ảnh tuyệt đối (secure URL) từ Cloudinary
+  // secure_url là link ảnh sau khi upload thành công.
   return data.secure_url;
 };
 
-// =========================================================
-// CHỨC NĂNG 2: Xử lý Thêm / Cập nhật sản phẩm
-// =========================================================
+// Hàm này xử lý cả thêm mới và cập nhật sản phẩm.
 const handleAddProduct = async (e) => {
+  // Chặn form reload trang.
   e.preventDefault();
 
-  // Đọc thông tin từ các input trong form sản phẩm
+
+  // Lấy toàn bộ dữ liệu người dùng nhập trong form sản phẩm.
   const formDataProduct = new FormData(productForm);
   const nameProduct = formDataProduct.get("product-name");
   const idProduct = formDataProduct.get("product-id");
@@ -94,7 +89,7 @@ const handleAddProduct = async (e) => {
   const imgProduct = formDataProduct.get("product-img");
   const productDesc = formDataProduct.get("product-desc");
 
-  // Validate form cơ bản
+  // Các phần kiểm tra dưới đây giúp tránh lưu sản phẩm thiếu thông tin chính.
   if (!nameProduct.trim()) {
     handleShowToast("Error", "Tên sản phẩm không được để trống!", new Date());
     return;
@@ -108,31 +103,39 @@ const handleAddProduct = async (e) => {
     return;
   }
   if (!nxbProduct.trim()) {
-    handleShowToast("Error", "Tên nhà xuất bản không được để trống!", new Date());
+    handleShowToast(
+      "Error",
+      "Tên nhà xuất bản không được để trống!",
+      new Date(),
+    );
     return;
   }
 
-  // Kiểm tra trùng mã ID sản phẩm (SKU)
+  // Kiểm tra SKU có bị trùng với sản phẩm khác không.
   const isExistID = products.some((product) => {
     return product.productID === idProduct.trim() && product.id !== editingID;
   });
 
   if (isExistID) {
-    handleShowToast("Error", "Mã sản phẩm (SKU) đã tồn tại trong hệ thống!", new Date());
+    handleShowToast(
+      "Error",
+      "Mã sản phẩm (SKU) đã tồn tại trong hệ thống!",
+      new Date(),
+    );
     return;
   }
 
-  // TIẾN TRÌNH 2A: ĐANG TRONG CHẾ ĐỘ CẬP NHẬT (EDIT MODE)
   if (editingID) {
+    // Có editingID nghĩa là đang ở chế độ sửa sản phẩm.
     const productRef = doc(db, "products", editingID);
     let imageURL = previewImage.src; // Mặc định giữ lại ảnh cũ
 
-    // Nếu người dùng chọn file ảnh mới -> Upload đè lên Cloudinary
+    // Nếu chọn ảnh mới thì upload ảnh mới, còn không thì giữ ảnh cũ.
     if (imgProduct.size > 0) {
       imageURL = await handleUploadImageProduct(imgProduct);
     }
-    
-    // Cập nhật thông tin lên Firestore
+
+    // updateDoc cập nhật document sản phẩm hiện tại trên Firestore.
     await updateDoc(productRef, {
       productName: nameProduct,
       productID: idProduct,
@@ -154,11 +157,10 @@ const handleAddProduct = async (e) => {
     return;
   }
 
-  // TIẾN TRÌNH 2B: ĐANG TRONG CHẾ ĐỘ THÊM MỚI (ADD MODE)
-  // Upload ảnh lên Cloudinary
+  // Khi thêm mới thì upload ảnh trước, sau đó lưu sản phẩm vào Firestore.
   const imageURL = await handleUploadImageProduct(imgProduct);
 
-  // Thêm tài liệu mới vào collection "products" trên Firestore
+  // addDoc tạo document sản phẩm mới trong collection products.
   await addDoc(collection(db, "products"), {
     productName: nameProduct,
     productID: idProduct,
@@ -181,14 +183,14 @@ const handleAddProduct = async (e) => {
 
 let products = []; // Mảng chứa danh sách sản phẩm lấy về từ database
 
-// =========================================================
-// CHỨC NĂNG 3: Tải danh sách sản phẩm từ DB và vẽ bảng HTML
-// =========================================================
+// Hàm này lấy sản phẩm từ Firestore và vẽ các dòng trong bảng admin.
 const renderProduct = async () => {
+  // Lấy sản phẩm mới nhất lên đầu bảng.
   const productsRef = collection(db, "products");
   const q = query(productsRef, orderBy("createdAt", "desc"));
   const snapshot = await getDocs(q);
 
+  // Lưu danh sách sản phẩm vào biến products để dùng khi sửa/xóa.
   products = snapshot.docs.map((doc) => {
     return {
       id: doc.id,
@@ -197,8 +199,8 @@ const renderProduct = async () => {
   });
 
   const divParent = document.querySelector("#product-list");
-  
-  // Vẽ các dòng bảng (TR) tương ứng với từng truyện
+
+  // Mỗi sản phẩm tương ứng với một dòng <tr> trong bảng.
   const htmls = products.map((product) => {
     const {
       id,
@@ -236,15 +238,13 @@ const renderProduct = async () => {
   });
 
   divParent.innerHTML = htmls.join("");
-  
+
   productDashboard(products); // Cập nhật thống kê trên Dashboard
   await handleDeleteProduct(); // Gắn sự kiện Xóa
-  await handleEditProduct();   // Gắn sự kiện Sửa
+  await handleEditProduct(); // Gắn sự kiện Sửa
 };
 
-// =========================================================
-// CHỨC NĂNG 4: Thống kê Dashboard (Số lượng, tồn kho, hết hàng)
-// =========================================================
+// Hàm này tính các số liệu tổng quan ở dashboard admin.
 const productDashboard = (products) => {
   const totalProducts = document.querySelector("#total-products");
   const stockProducts = document.querySelector("#stock-products");
@@ -254,17 +254,17 @@ const productDashboard = (products) => {
   const dashStock = document.querySelector("#dash-stock-products");
   const dashOutOfStock = document.querySelector("#dash-out-of-stock-products");
 
+  // Tổng số sản phẩm trong database.
   const totalCount = products.length;
-  // Lọc sản phẩm còn hàng
+  // Đếm sản phẩm còn hàng.
   const activeProducts = products.filter(
     (product) => product.productStatus === "Còn hàng",
   ).length;
-  // Lọc sản phẩm hết hàng
+  // Đếm sản phẩm hết hàng.
   const inactiveProducts = products.filter(
     (product) => product.productStatus === "Hết hàng",
   ).length;
 
-  // Cập nhật text hiển thị lên giao diện
   if (totalProducts) totalProducts.textContent = totalCount;
   if (stockProducts) stockProducts.textContent = activeProducts;
   if (outOfStockProducts) outOfStockProducts.textContent = inactiveProducts;
@@ -274,19 +274,19 @@ const productDashboard = (products) => {
   if (dashOutOfStock) dashOutOfStock.textContent = inactiveProducts;
 };
 
-// =========================================================
-// CHỨC NĂNG 5: Xóa sản phẩm khỏi database Firestore
-// =========================================================
+// Hàm này gắn sự kiện xóa cho các nút delete trong bảng.
 const handleDeleteProduct = async () => {
   const listBtnDel = document.querySelectorAll("[btn-del-id]");
   listBtnDel.forEach((btnDel) => {
     btnDel.addEventListener("click", async () => {
       const id = btnDel.getAttribute("btn-del-id");
-      const isConfirm = confirm("Bạn có chắc muốn xóa sản phẩm này khỏi hệ thống?");
+      const isConfirm = confirm(
+        "Bạn có chắc muốn xóa sản phẩm này khỏi hệ thống?",
+      );
 
       if (!isConfirm) return;
-      
-      // Xóa document trên Firestore
+
+      // deleteDoc xóa document sản phẩm khỏi Firestore theo id.
       await deleteDoc(doc(db, "products", id));
       handleShowToast("Success", "Đã xóa sản phẩm thành công!", new Date());
       renderProduct(); // Load lại bảng sau khi xóa
@@ -294,7 +294,7 @@ const handleDeleteProduct = async () => {
   });
 };
 
-// Thiết lập form về chế độ Thêm mới
+// Đưa form về chế độ thêm mới.
 const setAddMode = () => {
   editingID = null;
   modalTitle.innerHTML = `<i class="fa-solid fa-book-medical"></i> Thêm sản phẩm mới`;
@@ -302,32 +302,31 @@ const setAddMode = () => {
   previewImage.src = "";
 };
 
-// Thiết lập form về chế độ Chỉnh sửa
+// Đưa form về chế độ chỉnh sửa.
 const setEditMode = () => {
   modalTitle.innerHTML = `<i class="fa-solid fa-book-medical"></i> Chỉnh sửa sản phẩm`;
 };
 
-// Bấm nút "Thêm mới" ở góc bảng sẽ mở modal form trống
 const addProductBtn = document.querySelector("#btn-add");
 if (addProductBtn) {
+  // Bấm nút thêm mới thì reset form để nhập sản phẩm mới.
   addProductBtn.addEventListener("click", setAddMode);
 }
 
-// =========================================================
-// CHỨC NĂNG 6: Sửa sản phẩm (Đọc chi tiết đổ vào Form)
-// =========================================================
+// Hàm này gắn sự kiện sửa và đổ dữ liệu sản phẩm vào modal form.
 const handleEditProduct = async () => {
   const listBtnEdit = document.querySelectorAll("[btn-edit-id]");
   listBtnEdit.forEach((btnEdit) => {
     btnEdit.addEventListener("click", async () => {
       const id = btnEdit.getAttribute("btn-edit-id");
+      // Tìm sản phẩm trong mảng products dựa vào id của nút đang bấm.
       const product = products.find((product) => product.id === id);
       editingID = product.id; // Gắn ID đang edit
       previewImage.src = product.imageURL; // Xem trước ảnh bìa cũ
 
       setEditMode();
 
-      // Đổ toàn bộ dữ liệu từ đối tượng truyện đã chọn vào các ô input trong form
+      // Gán dữ liệu cũ vào form để admin chỉnh sửa.
       productForm.elements["product-name"].value = product.productName;
       productForm.elements["product-id"].value = product.productID;
       productForm.elements["product-tacgia"].value = product.productAuthor;
@@ -337,19 +336,18 @@ const handleEditProduct = async () => {
       productForm.elements["product-type"].value = product.productType;
       productForm.elements["product-status"].value = product.productStatus;
       productForm.elements["product-desc"].value = product.productsDesc;
-      
-      // Xử lý các Checkbox Tag thể loại
-      const tagCheckboxes = productForm.querySelectorAll("[name='product-tags']");
-      tagCheckboxes.forEach(cb => {
+
+      // Tick lại các checkbox thể loại mà sản phẩm đang có.
+      const tagCheckboxes = productForm.querySelectorAll(
+        "[name='product-tags']",
+      );
+      tagCheckboxes.forEach((cb) => {
         cb.checked = product.productTags.includes(cb.value);
       });
     });
   });
 };
 
-// =========================================================
-// KHỞI CHẠY TRANG ADMIN
-// =========================================================
 renderProduct(); // Vẽ bảng sản phẩm và dashboard
 saveProduct.addEventListener("click", handleAddProduct); // Sự kiện nút Save modal form
 productModal.addEventListener("hidden.bs.modal", () => {

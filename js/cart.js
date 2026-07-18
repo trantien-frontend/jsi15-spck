@@ -1,4 +1,4 @@
-import {
+﻿import {
   collection,
   doc,
   db,
@@ -8,25 +8,25 @@ import {
 import { ROLE_ACCOUNT, STORAGE_KEY } from "./const.js";
 import { handleShowToast, renderCartCount, initHeader } from "./common.js";
 
-// Lấy tài khoản đăng nhập hiện tại
+
 const currentAccount = JSON.parse(localStorage.getItem(STORAGE_KEY.account));
 
-// Chặn truy cập nếu chưa đăng nhập
+// Giỏ hàng yêu cầu đăng nhập, nếu chưa đăng nhập thì chuyển về trang login.
 if (!currentAccount || currentAccount.session < Date.now()) {
   localStorage.removeItem(STORAGE_KEY.account);
   window.location.href = "./login-form.html";
 }
 
-// CHỨC NĂNG 1: Render toàn bộ giao diện giỏ hàng (Cart Page)
+// Hàm này đọc giỏ hàng, lấy chi tiết sản phẩm và render ra trang cart.
 const renderCart = async () => {
-  // Lấy dữ liệu giỏ hàng hiện tại từ LocalStorage
+  // Nếu localStorage chưa có cart thì dùng mảng rỗng để tránh lỗi.
   const cart = JSON.parse(localStorage.getItem("cart")) || [];
   
   const activeLayout = document.getElementById("active-cart-layout");
   const emptyLayout = document.getElementById("empty-cart-layout");
   const titleCount = document.getElementById("cart-title-count");
 
-  // Nếu giỏ hàng trống, ẩn layout giỏ hàng hoạt động, hiện layout trống
+  // Nếu giỏ hàng trống thì hiện layout trống và dừng hàm.
   if (cart.length === 0) {
     if (activeLayout) activeLayout.classList.add("d-none");
     if (emptyLayout) emptyLayout.classList.remove("d-none");
@@ -40,7 +40,7 @@ const renderCart = async () => {
   const cartItemsWrapper = document.querySelector(".cart-items-wrapper");
   if (!cartItemsWrapper) return;
 
-  // Hiển thị vòng xoay loading khi chờ lấy dữ liệu sản phẩm từ Firestore
+  // Hiện loading trong lúc chờ lấy chi tiết sản phẩm từ Firebase.
   cartItemsWrapper.innerHTML = `
     <div class="text-center py-5">
       <div class="spinner-border text-warning" role="status">
@@ -49,9 +49,9 @@ const renderCart = async () => {
     </div>
   `;
 
-  // Gọi database song song để lấy chi tiết từng sản phẩm theo ID trong giỏ hàng
   const fetchPromises = cart.map(async (item) => {
     try {
+      // Mỗi item trong cart chỉ lưu id và số lượng, nên phải lấy thêm chi tiết sản phẩm.
       const productRef = doc(db, "products", item.id);
       const snap = await getDoc(productRef);
       if (snap.exists()) {
@@ -66,9 +66,10 @@ const renderCart = async () => {
     return null;
   });
 
-  // Chờ tất cả tiến trình fetch hoàn thành và lọc bỏ phần tử lỗi (null)
+  // Promise.all chờ tất cả sản phẩm trong giỏ được lấy xong.
   const cartWithDetails = (await Promise.all(fetchPromises)).filter(item => item !== null);
 
+  // Nếu các sản phẩm trong giỏ không còn tồn tại trong database thì hiện giỏ trống.
   if (cartWithDetails.length === 0) {
     if (activeLayout) activeLayout.classList.add("d-none");
     if (emptyLayout) emptyLayout.classList.remove("d-none");
@@ -76,7 +77,6 @@ const renderCart = async () => {
     return;
   }
 
-  // Hiển thị tổng số lượng đầu sách trong giỏ
   if (titleCount) {
     titleCount.textContent = `(${cartWithDetails.length} sản phẩm)`;
   }
@@ -84,7 +84,7 @@ const renderCart = async () => {
   let html = "";
   let subtotal = 0; // Biến tính tổng tiền tạm tính
 
-  // Vẽ các thẻ Card sản phẩm trong giỏ hàng
+  // Duyệt từng sản phẩm trong giỏ để tạo card và tính tổng tiền.
   cartWithDetails.forEach(item => {
     const details = item.details;
     const itemSubtotal = details.productPrice * item.quantity;
@@ -153,49 +153,35 @@ const renderCart = async () => {
     `;
   });
 
+  // Gắn HTML đã tạo vào khu vực danh sách sản phẩm trong giỏ.
   cartItemsWrapper.innerHTML = html;
 
-  // Cập nhật phần tóm tắt thanh toán (Summary)
-  // 1. Tạm tính
   const subtotalEl = document.getElementById("summary-subtotal");
   if (subtotalEl) {
     subtotalEl.textContent = `${Number(subtotal).toLocaleString("vi-VN")} ₫`;
   }
 
-  // 2. Tính phí vận chuyển (Miễn phí nếu đơn >= 500.000đ, ngược lại 30.000đ)
-  const shipping = subtotal >= 500000 ? 0 : 30000;
-  const shippingEl = document.getElementById("summary-shipping");
-  if (shippingEl) {
-    if (shipping === 0) {
-      shippingEl.textContent = "Miễn phí (đơn ≥500K)";
-      shippingEl.className = "row-val text-success";
-    } else {
-      shippingEl.textContent = `${Number(shipping).toLocaleString("vi-VN")} ₫`;
-      shippingEl.className = "row-val text-dark";
-    }
-  }
-
-  // 3. Tính tổng số tiền cuối cùng phải thanh toán
-  const total = subtotal + shipping;
+  // Giỏ hàng này không tính phí ship, tổng tiền bằng tạm tính.
+  const total = subtotal;
   const totalEl = document.getElementById("summary-total");
   if (totalEl) {
     totalEl.textContent = `${Number(total).toLocaleString("vi-VN")} ₫`;
   }
 };
 
-// CHỨC NĂNG 2: Khởi tạo các sự kiện click tăng/giảm/xóa và đặt hàng
+// Hàm này gắn sự kiện cho các nút tăng, giảm, xóa và thanh toán.
 const initCartEvents = () => {
   const cartItemsWrapper = document.querySelector(".cart-items-wrapper");
   if (!cartItemsWrapper) return;
 
-  // Sử dụng cơ chế Event Delegation để lắng nghe sự kiện click của các nút bên trong Wrapper
+  // Dùng event delegation vì các nút trong giỏ được tạo bằng innerHTML.
   cartItemsWrapper.addEventListener("click", async (e) => {
     const btnMinus = e.target.closest(".btn-minus");
     const btnPlus = e.target.closest(".btn-plus");
     const btnDel = e.target.closest(".cart-item-delete-btn");
 
-    // Xử lý nút GIẢM số lượng (-)
     if (btnMinus) {
+      // Nút trừ: giảm số lượng trong localStorage rồi render lại giỏ.
       const productId = btnMinus.getAttribute("data-id");
       let cart = JSON.parse(localStorage.getItem("cart")) || [];
       const item = cart.find(i => i.id === productId);
@@ -207,14 +193,13 @@ const initCartEvents = () => {
       }
     }
 
-    // Xử lý nút TĂNG số lượng (+)
     if (btnPlus) {
+      // Nút cộng: kiểm tra tồn kho Firebase trước khi tăng số lượng.
       const productId = btnPlus.getAttribute("data-id");
       let cart = JSON.parse(localStorage.getItem("cart")) || [];
       const item = cart.find(i => i.id === productId);
       
       if (item) {
-        // Truy vấn số lượng thực tế tồn kho hiện tại trên Firestore để chặn nếu tăng quá giới hạn
         const productRef = doc(db, "products", productId);
         const snap = await getDoc(productRef);
         if (snap.exists()) {
@@ -231,8 +216,8 @@ const initCartEvents = () => {
       }
     }
 
-    // Xử lý nút XÓA sản phẩm khỏi giỏ hàng (icon thùng rác)
     if (btnDel) {
+      // Nút xóa: hỏi xác nhận rồi lọc sản phẩm đó ra khỏi mảng cart.
       const productId = btnDel.getAttribute("data-id");
       if (confirm("Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?")) {
         let cart = JSON.parse(localStorage.getItem("cart")) || [];
@@ -245,27 +230,25 @@ const initCartEvents = () => {
     }
   });
 
-  // Xử lý sự kiện nút "ĐẶT HÀNG" (Thanh toán giả lập)
   const btnCheckout = document.getElementById("btn-checkout");
   if (btnCheckout) {
     btnCheckout.addEventListener("click", () => {
+      // Đọc lại giỏ hàng trước khi thanh toán để tránh thanh toán giỏ trống.
       const cart = JSON.parse(localStorage.getItem("cart")) || [];
       if (cart.length === 0) return;
 
+      // Đây là thanh toán giả lập: thông báo thành công rồi xóa giỏ hàng.
       handleShowToast("Đặt hàng thành công", "Cảm ơn bạn đã mua sắm! Đơn hàng đang được xử lý.", new Date());
       localStorage.removeItem("cart"); // Xóa giỏ hàng trong LocalStorage sau khi thanh toán xong
       renderCartCount();
       
       setTimeout(() => {
-        window.location.href = "index.html"; // Redirect về trang chủ sau 1.5s
+        window.location.href = "index.html"; // Chuyển về trang chủ sau 1.5s
       }, 1500);
     });
   }
 };
 
-// ==========================================
-// KHỞI CHẠY TRANG GIỎ HÀNG
-// ==========================================
 initHeader();
 renderCartCount();
 renderCart();

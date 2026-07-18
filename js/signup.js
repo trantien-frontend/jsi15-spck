@@ -1,4 +1,4 @@
-import {
+﻿import {
   collection,
   doc,
   setDoc,
@@ -15,49 +15,55 @@ import {
   ROLE_ACCOUNT,
   STORAGE_KEY,
 } from "./const.js";
-import { handleShowToast } from "./common.js";
+import { handleShowToast, initHeader } from "./common.js";
 
 const registerForm = document.querySelector("#signup-form");
 const userLogged = JSON.parse(localStorage.getItem(STORAGE_KEY.account));
 
+
+// Nếu đã đăng nhập thì chuyển về trang chủ, tránh đăng ký thêm khi đang có phiên.
 if (userLogged && userLogged.session > Date.now()) {
   window.location.href = "./index.html";
 }
 
+initHeader();
+
 registerForm.addEventListener("submit", async (e) => {
+  // Chặn reload trang để JavaScript tự xử lý đăng ký.
   e.preventDefault();
 
+  // FormData lấy dữ liệu từ các input có name trong form.
   const formData = new FormData(registerForm);
 
-  // Lấy dữ liệu field + loại bỏ hai đầu khoảng trắng
   const email = formData.get("email").trim();
   const password = formData.get("password").trim();
 
-  // Validation
+  // Kiểm tra dữ liệu nhập vào
   if (!REGEX_EMAIL.test(email)) {
     handleShowToast("Email", "Email invalid format", new Date());
     return;
   }
 
+  // Kiểm tra password theo regex trong const.js.
   if (!REGEX_PASSWORD.test(password)) {
     handleShowToast("Password", "Passsword invalid format", new Date());
     return;
   }
 
-  //   Bắt lỗi
   try {
-    // Read data
+    // Lấy dữ liệu user theo email
     const userRef = collection(db, "users");
     const q = query(userRef, where("email", "==", email));
     const snapshot = await getDocs(q);
 
-    // Check data có được trả về hay không
+    // Nếu email đã tồn tại trong database thì không tạo tài khoản mới.
     if (!snapshot.empty) {
       handleShowToast("Error", "Account already existed", new Date());
       return;
     }
 
-    // Create data
+    // Tạo dữ liệu tài khoản mới
+    // addDoc tự tạo id document mới trong collection users.
     await addDoc(collection(db, "users"), {
       username: formData.get("username"),
       email: email,
