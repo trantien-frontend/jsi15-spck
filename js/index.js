@@ -27,10 +27,10 @@ let allProducts = [];
 const renderProducts = async () => {
   // 1. Tạo tham chiếu tới collection "products" trên database
   const productsRef = collection(db, "products");
-  
+
   // 2. Tạo câu truy vấn sắp xếp sản phẩm mới thêm lên đầu
   const q = query(productsRef, orderBy("createdAt", "desc"));
-  
+
   // 3. Gọi API lấy danh sách tài liệu sản phẩm
   const snapshot = await getDocs(q);
 
@@ -47,7 +47,7 @@ const renderProducts = async () => {
 // CHỨC NĂNG 2: Render giao diện card sản phẩm ra trang chủ (Giới hạn 4 sản phẩm nổi bật)
 const displayProducts = (productList) => {
   const divParent = document.querySelector("#truyen-noi-bat-list");
-  
+
   if (productList.length === 0) {
     divParent.innerHTML = `<div class="col-12 text-center py-4">Không tìm thấy truyện nào.</div>`;
     return;
@@ -67,7 +67,7 @@ const displayProducts = (productList) => {
     <div class="col-lg-3 col-md-4 col-sm-6 col-6">
                 <a href="detail.html?id=${product.id}" class="box-manga">
                   <div class="box-manga-img">
-                    <img src="${imageURL || '/imgs/default-cover.jpg'}" alt="${productName}" />
+                    <img src="${imageURL || "/imgs/default-cover.jpg"}" alt="${productName}" />
                     <div class="manga-overlay">
                       <i class="fa-solid fa-cart-shopping"></i> Thêm vào giỏ
                     </div>
@@ -78,7 +78,7 @@ const displayProducts = (productList) => {
                       <span class="price-new">${Number(productPrice).toLocaleString("vi-VN")} ₫</span>
                     </div>
                     <div class="manga-meta">
-                      <span class="${productQuantity > 0 ? '' : 'out-of-stock'}">
+                      <span class="${productQuantity > 0 ? "" : "out-of-stock"}">
                         ${productQuantity > 0 ? `<i class="fa-solid fa-box"></i> Còn ${productQuantity}` : `<i class="fa-solid fa-x"></i> Hết hàng`}
                       </span>
                     </div>
@@ -95,6 +95,6 @@ const displayProducts = (productList) => {
 // ==========================================
 // KHỞI CHẠY TRANG CHỦ
 // ==========================================
-renderProducts();  // Gọi database và tải dữ liệu lên trang chủ
-initHeader();      // Khởi tạo menu di động
+renderProducts(); // Gọi database và tải dữ liệu lên trang chủ
+initHeader(); // Khởi tạo menu di động
 renderCartCount(); // Hiển thị số lượng giỏ hàng trên icon giỏ hàng ở đầu trang

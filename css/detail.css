@@ -6,7 +6,11 @@
    DETAIL PAGE – SẢN PHẨM (ĐẶT MUA TRUYỆN)
    ============================================ */
 
-.wrapper { min-height: 100vh; display: flex; flex-direction: column; }
+.wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
 
 /* ---- BREADCRUMB ---- */
 .breadcrumb-bar {
@@ -22,9 +26,21 @@
     font-size: 13px;
     flex-wrap: wrap;
 
-    a { color: #555; font-weight: 500; &:hover { color: #111; } }
-    .sep { color: #bbb; font-size: 10px; }
-    .current { color: #111; font-weight: 700; }
+    a {
+      color: #555;
+      font-weight: 500;
+      &:hover {
+        color: #111;
+      }
+    }
+    .sep {
+      color: #bbb;
+      font-size: 10px;
+    }
+    .current {
+      color: #111;
+      font-weight: 700;
+    }
   }
 }
 
@@ -45,7 +61,7 @@ main {
       .detail-cover {
         width: 100%;
         border-radius: 12px;
-        box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
         display: block;
       }
 
@@ -72,7 +88,10 @@ main {
           border-radius: 6px;
           display: inline-block;
 
-          &.authentic { background: #e8f5e9; color: #388e3c; }
+          &.authentic {
+            background: #e8f5e9;
+            color: #388e3c;
+          }
         }
       }
     }
@@ -94,8 +113,12 @@ main {
         transition: all 0.2s;
         object-fit: cover;
 
-        &.active { border-color: var(--second-color--); }
-        &:hover { border-color: #bbb; }
+        &.active {
+          border-color: var(--second-color--);
+        }
+        &:hover {
+          border-color: #bbb;
+        }
       }
 
       .v-thumb.more {
@@ -121,7 +144,8 @@ main {
       gap: 8px;
       margin-bottom: 0;
 
-      .btn-wishlist, .btn-share {
+      .btn-wishlist,
+      .btn-share {
         flex: 1;
         padding: 8px;
         border-radius: 8px;
@@ -138,7 +162,11 @@ main {
         color: #555;
         transition: all 0.2s;
 
-        &:hover { border-color: var(--second-color--); color: #111; background: #fff8e5; }
+        &:hover {
+          border-color: var(--second-color--);
+          color: #111;
+          background: #fff8e5;
+        }
       }
     }
 
@@ -167,10 +195,27 @@ main {
         margin-bottom: 16px;
         font-size: 13px;
 
-        .stars { display: flex; gap: 2px; i { color: var(--second-color--); font-size: 14px; } }
-        .rating-score { font-weight: 800; color: #111; }
-        .rating-count { color: #888; }
-        .sold-count { color: #555; strong { color: #111; } }
+        .stars {
+          display: flex;
+          gap: 2px;
+          i {
+            color: var(--second-color--);
+            font-size: 14px;
+          }
+        }
+        .rating-score {
+          font-weight: 800;
+          color: #111;
+        }
+        .rating-count {
+          color: #888;
+        }
+        .sold-count {
+          color: #555;
+          strong {
+            color: #111;
+          }
+        }
       }
 
       /* Price box */
@@ -239,7 +284,10 @@ main {
               cursor: pointer;
               transition: all 0.18s;
 
-              &:hover { border-color: var(--second-color--); color: #111; }
+              &:hover {
+                border-color: var(--second-color--);
+                color: #111;
+              }
               &.active {
                 border-color: var(--second-color--);
                 background: var(--main-color--);
@@ -256,21 +304,28 @@ main {
             flex-wrap: wrap;
 
             .qty-btn {
-              width: 36px; height: 36px;
+              width: 36px;
+              height: 36px;
               border-radius: 8px;
               border: 1.5px solid #ddd;
               background: white;
               cursor: pointer;
               font-size: 13px;
               color: #555;
-              display: flex; align-items: center; justify-content: center;
+              display: flex;
+              align-items: center;
+              justify-content: center;
               transition: all 0.18s;
 
-              &:hover { border-color: var(--second-color--); color: #111; }
+              &:hover {
+                border-color: var(--second-color--);
+                color: #111;
+              }
             }
 
             .qty-input {
-              width: 56px; height: 36px;
+              width: 56px;
+              height: 36px;
               text-align: center;
               border: 1.5px solid #ddd;
               border-radius: 8px;
@@ -279,7 +334,9 @@ main {
               font-family: inherit;
               outline: none;
 
-              &:focus { border-color: var(--second-color--); }
+              &:focus {
+                border-color: var(--second-color--);
+              }
             }
 
             .qty-stock {
@@ -318,7 +375,10 @@ main {
             color: white;
             border: 2px solid #e53935;
 
-            &:hover { background: #c62828; border-color: #c62828; }
+            &:hover {
+              background: #c62828;
+              border-color: #c62828;
+            }
           }
         }
 
@@ -340,7 +400,9 @@ main {
           min-width: 140px;
           font-family: inherit;
 
-          &:hover { background: var(--second-color--); }
+          &:hover {
+            background: var(--second-color--);
+          }
         }
       }
 
@@ -362,7 +424,11 @@ main {
           color: #444;
           font-weight: 500;
 
-          i { color: var(--second-color--); font-size: 14px; flex-shrink: 0; }
+          i {
+            color: var(--second-color--);
+            font-size: 14px;
+            flex-shrink: 0;
+          }
         }
       }
     }
@@ -377,7 +443,7 @@ main {
         background: white;
         border-radius: 12px;
         padding: 18px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
         border: 1px solid #eee;
 
         .info-card-title {
@@ -391,7 +457,9 @@ main {
           align-items: center;
           gap: 7px;
 
-          i { color: var(--second-color--); }
+          i {
+            color: var(--second-color--);
+          }
         }
 
         .detail-table {
@@ -412,7 +480,9 @@ main {
             }
           }
 
-          tr:last-child td { border-bottom: none; }
+          tr:last-child td {
+            border-bottom: none;
+          }
 
           .genre-link {
             display: inline-block;
@@ -425,7 +495,10 @@ main {
             margin: 1px;
             transition: all 0.18s;
 
-            &:hover { background: var(--second-color--); color: #000; }
+            &:hover {
+              background: var(--second-color--);
+              color: #000;
+            }
           }
 
           .status-badge {
@@ -435,7 +508,10 @@ main {
             padding: 3px 10px;
             border-radius: 6px;
 
-            &.completed { background: #e3f2fd; color: #1565c0; }
+            &.completed {
+              background: #e3f2fd;
+              color: #1565c0;
+            }
           }
         }
       }
@@ -450,7 +526,9 @@ main {
           border-bottom: 1px solid #f5f5f5;
           font-size: 13px;
 
-          &:last-child { border-bottom: none; }
+          &:last-child {
+            border-bottom: none;
+          }
 
           i {
             font-size: 15px;
@@ -460,8 +538,16 @@ main {
             width: 16px;
           }
 
-          strong { display: block; font-weight: 700; color: #111; margin-bottom: 2px; }
-          span { color: #888; font-size: 12px; }
+          strong {
+            display: block;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 2px;
+          }
+          span {
+            color: #888;
+            font-size: 12px;
+          }
         }
       }
     }
@@ -471,7 +557,7 @@ main {
       background: white;
       border-radius: 14px;
       padding: 24px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
       margin-top: 32px;
 
       h4 {
@@ -485,10 +571,17 @@ main {
         align-items: center;
         gap: 7px;
 
-        i { color: var(--second-color--); }
+        i {
+          color: var(--second-color--);
+        }
       }
 
-      p { font-size: 14px; line-height: 1.85; color: #444; margin: 0; }
+      p {
+        font-size: 14px;
+        line-height: 1.85;
+        color: #444;
+        margin: 0;
+      }
     }
 
     /* ----- Review ----- */
@@ -496,7 +589,7 @@ main {
       background: white;
       border-radius: 14px;
       padding: 24px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
       margin-top: 24px;
 
       .review-title {
@@ -505,7 +598,10 @@ main {
         color: #111;
         margin-bottom: 18px;
 
-        i { color: var(--second-color--); margin-right: 6px; }
+        i {
+          color: var(--second-color--);
+          margin-right: 6px;
+        }
       }
 
       .review-summary {
@@ -522,9 +618,24 @@ main {
           align-items: center;
           gap: 6px;
 
-          .big-score { font-size: 52px; font-weight: 900; color: #111; line-height: 1; }
-          .stars { display: flex; gap: 3px; i { color: var(--second-color--); font-size: 18px; } }
-          .review-total { font-size: 12px; color: #999; }
+          .big-score {
+            font-size: 52px;
+            font-weight: 900;
+            color: #111;
+            line-height: 1;
+          }
+          .stars {
+            display: flex;
+            gap: 3px;
+            i {
+              color: var(--second-color--);
+              font-size: 18px;
+            }
+          }
+          .review-total {
+            font-size: 12px;
+            color: #999;
+          }
         }
 
         .review-bars {
@@ -542,8 +653,15 @@ main {
             font-size: 12.5px;
             color: #888;
 
-            span:first-child { width: 30px; text-align: right; flex-shrink: 0; }
-            span:last-child { width: 36px; flex-shrink: 0; }
+            span:first-child {
+              width: 30px;
+              text-align: right;
+              flex-shrink: 0;
+            }
+            span:last-child {
+              width: 36px;
+              flex-shrink: 0;
+            }
 
             .rbar-track {
               flex: 1;
@@ -571,7 +689,10 @@ main {
           padding-bottom: 16px;
           border-bottom: 1px solid #f5f5f5;
 
-          &:last-child { border-bottom: none; padding-bottom: 0; }
+          &:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+          }
 
           .reviewer {
             display: flex;
@@ -580,22 +701,42 @@ main {
             margin-bottom: 10px;
             flex-wrap: wrap;
 
-            img { width: 36px; height: 36px; border-radius: 50%; }
+            img {
+              width: 36px;
+              height: 36px;
+              border-radius: 50%;
+            }
 
             div {
               flex: 1;
-              strong { display: block; font-size: 13.5px; font-weight: 700; color: #111; }
-              small { font-size: 11.5px; color: #aaa; }
+              strong {
+                display: block;
+                font-size: 13.5px;
+                font-weight: 700;
+                color: #111;
+              }
+              small {
+                font-size: 11.5px;
+                color: #aaa;
+              }
             }
 
             .review-stars {
               display: flex;
               gap: 2px;
-              i { color: var(--second-color--); font-size: 13px; }
+              i {
+                color: var(--second-color--);
+                font-size: 13px;
+              }
             }
           }
 
-          .review-text { font-size: 13.5px; color: #444; line-height: 1.7; margin-bottom: 10px; }
+          .review-text {
+            font-size: 13.5px;
+            color: #444;
+            line-height: 1.7;
+            margin-bottom: 10px;
+          }
 
           .review-helpful {
             button {
@@ -609,7 +750,10 @@ main {
               font-family: inherit;
               transition: all 0.18s;
 
-              &:hover { border-color: #333; color: #333; }
+              &:hover {
+                border-color: #333;
+                color: #333;
+              }
             }
           }
         }
@@ -628,7 +772,10 @@ main {
         padding-bottom: 12px;
         border-bottom: 1px solid #eee;
 
-        i { color: var(--second-color--); margin-right: 7px; }
+        i {
+          color: var(--second-color--);
+          margin-right: 7px;
+        }
       }
 
       .box-manga {
@@ -639,55 +786,92 @@ main {
         overflow: hidden;
         background: white;
         border: 1px solid #eee;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         transition: all 0.25s;
 
-        &:hover { transform: translateY(-5px); box-shadow: 0 10px 22px rgba(0,0,0,0.12); }
+        &:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+        }
 
         .box-manga-img {
           position: relative;
           height: 200px;
           overflow: hidden;
 
-          img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+          }
 
           .manga-badge {
             position: absolute;
-            top: 8px; left: 8px;
+            top: 8px;
+            left: 8px;
             padding: 3px 9px;
             border-radius: 20px;
             font-size: 11px;
             font-weight: 800;
 
-            &.hot { background: #ff4757; color: white; }
+            &.hot {
+              background: #ff4757;
+              color: white;
+            }
           }
 
           .manga-overlay {
-            position: absolute; inset: 0;
-            background: rgba(0,0,0,0.55);
-            display: flex; align-items: center; justify-content: center;
-            color: white; font-weight: 700; font-size: 13px;
-            opacity: 0; transition: opacity 0.25s; gap: 5px;
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            opacity: 0;
+            transition: opacity 0.25s;
+            gap: 5px;
           }
         }
 
-        &:hover .box-manga-img img { transform: scale(1.07); }
-        &:hover .manga-overlay { opacity: 1; }
+        &:hover .box-manga-img img {
+          transform: scale(1.07);
+        }
+        &:hover .manga-overlay {
+          opacity: 1;
+        }
 
         .manga-info {
           padding: 10px 12px;
 
           h4 {
-            font-size: 13px; font-weight: 700; color: #111;
+            font-size: 13px;
+            font-weight: 700;
+            color: #111;
             margin-bottom: 5px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
           }
 
           .manga-meta {
-            display: flex; align-items: center; gap: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
 
-            .price-tag { font-size: 15px; font-weight: 800; color: #e53935; }
-            .out-of-stock { font-size: 11.5px; color: #e53935; font-weight: 600; }
+            .price-tag {
+              font-size: 15px;
+              font-weight: 800;
+              color: #e53935;
+            }
+            .out-of-stock {
+              font-size: 11.5px;
+              color: #e53935;
+              font-weight: 600;
+            }
           }
         }
       }

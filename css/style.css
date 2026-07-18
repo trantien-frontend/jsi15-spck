@@ -8,7 +8,9 @@
 
 main {
   /* Offset header cố định */
-  .hero { margin-top: 75px; }
+  .hero {
+    margin-top: 75px;
+  }
 
   /* ---- HERO ---- */
   .hero {
@@ -28,8 +30,8 @@ main {
 
           .hero-badge {
             display: inline-block;
-            background: rgba(255,255,255,0.18);
-            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.3);
             color: white;
             font-size: 13px;
             font-weight: 600;
@@ -48,7 +50,7 @@ main {
 
           p {
             font-size: 15px;
-            color: rgba(255,255,255,0.82);
+            color: rgba(255, 255, 255, 0.82);
             margin-bottom: 16px;
             line-height: 1.7;
             max-width: 420px;
@@ -69,7 +71,7 @@ main {
 
             .hero-price-old {
               font-size: 16px;
-              color: rgba(255,255,255,0.5);
+              color: rgba(255, 255, 255, 0.5);
               text-decoration: line-through;
             }
 
@@ -98,7 +100,10 @@ main {
               border: 2px solid var(--second-color--);
               transition: all 0.2s;
 
-              &:hover { background: transparent; color: var(--second-color--); }
+              &:hover {
+                background: transparent;
+                color: var(--second-color--);
+              }
             }
 
             .btn-detail {
@@ -108,10 +113,13 @@ main {
               border-radius: 8px;
               font-weight: 600;
               font-size: 15px;
-              border: 2px solid rgba(255,255,255,0.45);
+              border: 2px solid rgba(255, 255, 255, 0.45);
               transition: all 0.2s;
 
-              &:hover { background: rgba(255,255,255,0.12); border-color: white; }
+              &:hover {
+                background: rgba(255, 255, 255, 0.12);
+                border-color: white;
+              }
             }
           }
         }
@@ -122,21 +130,32 @@ main {
           height: 340px;
           border-radius: 14px;
           overflow: hidden;
-          box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
           z-index: 2;
 
-          img { width: 100%; height: 100%; object-fit: cover; }
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
         }
       }
     }
 
     .carousel-indicators button {
-      width: 8px; height: 8px;
-      border-radius: 50%; border: none;
-      opacity: 0.5; background: white;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      opacity: 0.5;
+      background: white;
       transition: all 0.3s;
 
-      &.active { width: 22px; border-radius: 4px; opacity: 1; }
+      &.active {
+        width: 22px;
+        border-radius: 4px;
+        opacity: 1;
+      }
     }
   }
 
@@ -158,11 +177,22 @@ main {
         align-items: center;
         gap: 12px;
 
-        i { font-size: 26px; color: var(--second-color--); }
+        i {
+          font-size: 26px;
+          color: var(--second-color--);
+        }
 
         div {
-          strong { display: block; font-size: 14px; font-weight: 800; color: #111; }
-          span { font-size: 12px; color: #666; }
+          strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 800;
+            color: #111;
+          }
+          span {
+            font-size: 12px;
+            color: #666;
+          }
         }
       }
     }
@@ -183,9 +213,13 @@ main {
         font-weight: 800;
         color: #111;
         border: none;
-        padding: 0; margin: 0;
+        padding: 0;
+        margin: 0;
 
-        i { color: var(--second-color--); margin-right: 7px; }
+        i {
+          color: var(--second-color--);
+          margin-right: 7px;
+        }
       }
 
       .see-all {
@@ -197,7 +231,10 @@ main {
         border-radius: 20px;
         transition: all 0.2s;
 
-        &:hover { background: #333; color: white; }
+        &:hover {
+          background: #333;
+          color: white;
+        }
       }
     }
   }
@@ -211,12 +248,14 @@ main {
     overflow: hidden;
     background: white;
     border: 1px solid #eee;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    transition:
+      transform 0.25s,
+      box-shadow 0.25s;
 
     &:hover {
       transform: translateY(-6px);
-      box-shadow: 0 12px 28px rgba(0,0,0,0.13);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.13);
     }
 
     .box-manga-img {
@@ -225,28 +264,39 @@ main {
       overflow: hidden;
 
       img {
-        width: 100%; height: 100%;
+        width: 100%;
+        height: 100%;
         object-fit: cover;
         transition: transform 0.4s;
       }
 
       .manga-badge {
         position: absolute;
-        top: 10px; left: 10px;
+        top: 10px;
+        left: 10px;
         padding: 3px 10px;
         border-radius: 20px;
         font-size: 11px;
         font-weight: 800;
 
-        &.hot { background: #ff4757; color: white; }
-        &.new { background: #2ed573; color: white; }
-        &.end { background: #747d8c; color: white; }
+        &.hot {
+          background: #ff4757;
+          color: white;
+        }
+        &.new {
+          background: #2ed573;
+          color: white;
+        }
+        &.end {
+          background: #747d8c;
+          color: white;
+        }
       }
 
       .manga-overlay {
         position: absolute;
         inset: 0;
-        background: rgba(0,0,0,0.55);
+        background: rgba(0, 0, 0, 0.55);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -259,8 +309,12 @@ main {
       }
     }
 
-    &:hover .box-manga-img img { transform: scale(1.08); }
-    &:hover .manga-overlay { opacity: 1; }
+    &:hover .box-manga-img img {
+      transform: scale(1.08);
+    }
+    &:hover .manga-overlay {
+      opacity: 1;
+    }
 
     .manga-info {
       padding: 12px 14px;
@@ -300,9 +354,14 @@ main {
         font-size: 12px;
         color: #888;
 
-        i { color: var(--second-color--); margin-right: 2px; }
+        i {
+          color: var(--second-color--);
+          margin-right: 2px;
+        }
 
-        .out-of-stock { color: #e53935; }
+        .out-of-stock {
+          color: #e53935;
+        }
       }
     }
   }
@@ -318,7 +377,7 @@ main {
       border-radius: 12px;
       border: 1px solid #eee;
       overflow: hidden;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 
       .arrival-item {
         display: flex;
@@ -328,17 +387,26 @@ main {
         border-bottom: 1px solid #f5f5f5;
         transition: background 0.15s;
 
-        &:last-child { border-bottom: none; }
-        &:hover { background: #fffef5; }
+        &:last-child {
+          border-bottom: none;
+        }
+        &:hover {
+          background: #fffef5;
+        }
 
         .arrival-thumb {
           flex-shrink: 0;
-          width: 50px; height: 65px;
+          width: 50px;
+          height: 65px;
           border-radius: 5px;
           overflow: hidden;
           border: 1px solid #eee;
 
-          img { width: 100%; height: 100%; object-fit: cover; }
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
         }
 
         .arrival-body {
@@ -355,7 +423,9 @@ main {
             overflow: hidden;
             text-overflow: ellipsis;
 
-            &:hover { color: var(--second-color--); }
+            &:hover {
+              color: var(--second-color--);
+            }
           }
 
           .arrival-author {
@@ -365,8 +435,17 @@ main {
           }
 
           .arrival-price {
-            .price-new { font-size: 15px; font-weight: 800; color: #e53935; }
-            .price-old { font-size: 12px; color: #bbb; text-decoration: line-through; margin-left: 6px; }
+            .price-new {
+              font-size: 15px;
+              font-weight: 800;
+              color: #e53935;
+            }
+            .price-old {
+              font-size: 12px;
+              color: #bbb;
+              text-decoration: line-through;
+              margin-left: 6px;
+            }
           }
         }
 
@@ -386,11 +465,15 @@ main {
             color: #388e3c;
             white-space: nowrap;
 
-            &.sale { background: #ffebee; color: #e53935; }
+            &.sale {
+              background: #ffebee;
+              color: #e53935;
+            }
           }
 
           .btn-cart-sm {
-            width: 32px; height: 32px;
+            width: 32px;
+            height: 32px;
             background: var(--main-color--);
             border: 1.5px solid var(--second-color--);
             border-radius: 8px;
@@ -401,7 +484,10 @@ main {
             font-size: 14px;
             transition: all 0.2s;
 
-            &:hover { background: var(--second-color--); color: #000; }
+            &:hover {
+              background: var(--second-color--);
+              color: #000;
+            }
           }
         }
       }
@@ -429,17 +515,23 @@ main {
         font-size: 13px;
         text-align: center;
         transition: all 0.2s;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 
-        i { font-size: 22px; color: var(--second-color--); transition: transform 0.2s; }
+        i {
+          font-size: 22px;
+          color: var(--second-color--);
+          transition: transform 0.2s;
+        }
 
         &:hover {
           background: var(--main-color--);
           border-color: var(--second-color--);
           transform: translateY(-4px);
-          box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+          box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
 
-          i { transform: scale(1.2); }
+          i {
+            transform: scale(1.2);
+          }
         }
       }
     }
@@ -454,13 +546,13 @@ main {
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid #eee;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
       display: flex;
       transition: all 0.25s;
 
       &:hover {
         transform: translateY(-4px);
-        box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
       }
 
       .combo-imgs {
@@ -470,7 +562,11 @@ main {
         flex-shrink: 0;
         overflow: hidden;
 
-        img { flex: 1; width: 100%; object-fit: cover; }
+        img {
+          flex: 1;
+          width: 100%;
+          object-fit: cover;
+        }
       }
 
       .combo-info {
@@ -492,16 +588,33 @@ main {
           align-self: flex-start;
         }
 
-        h4 { font-size: 15px; font-weight: 800; color: #111; margin: 0; }
-        p { font-size: 13px; color: #777; margin: 0; }
+        h4 {
+          font-size: 15px;
+          font-weight: 800;
+          color: #111;
+          margin: 0;
+        }
+        p {
+          font-size: 13px;
+          color: #777;
+          margin: 0;
+        }
 
         .combo-price {
           display: flex;
           align-items: center;
           gap: 10px;
 
-          .price-new { font-size: 20px; font-weight: 800; color: #e53935; }
-          .price-old { font-size: 13px; color: #bbb; text-decoration: line-through; }
+          .price-new {
+            font-size: 20px;
+            font-weight: 800;
+            color: #e53935;
+          }
+          .price-old {
+            font-size: 13px;
+            color: #bbb;
+            text-decoration: line-through;
+          }
         }
 
         .btn-combo {
@@ -518,7 +631,10 @@ main {
           align-self: flex-start;
           margin-top: auto;
 
-          &:hover { background: var(--second-color--); color: #000; }
+          &:hover {
+            background: var(--second-color--);
+            color: #000;
+          }
         }
       }
     }
@@ -537,8 +653,18 @@ main {
       flex-wrap: wrap;
 
       .cta-text {
-        h3 { font-size: 26px; font-weight: 800; color: white; margin-bottom: 8px; }
-        p { color: rgba(255,255,255,0.75); font-size: 14px; max-width: 460px; line-height: 1.65; }
+        h3 {
+          font-size: 26px;
+          font-weight: 800;
+          color: white;
+          margin-bottom: 8px;
+        }
+        p {
+          color: rgba(255, 255, 255, 0.75);
+          font-size: 14px;
+          max-width: 460px;
+          line-height: 1.65;
+        }
       }
 
       .cta-btns {
@@ -556,7 +682,10 @@ main {
           border: 2px solid var(--second-color--);
           transition: all 0.2s;
 
-          &:hover { background: transparent; color: var(--second-color--); }
+          &:hover {
+            background: transparent;
+            color: var(--second-color--);
+          }
         }
 
         .cta-btn-secondary {
@@ -566,10 +695,13 @@ main {
           border-radius: 8px;
           font-weight: 600;
           font-size: 14px;
-          border: 2px solid rgba(255,255,255,0.45);
+          border: 2px solid rgba(255, 255, 255, 0.45);
           transition: all 0.2s;
 
-          &:hover { background: rgba(255,255,255,0.12); border-color: white; }
+          &:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: white;
+          }
         }
       }
     }
