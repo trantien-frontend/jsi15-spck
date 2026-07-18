@@ -37,6 +37,7 @@ registerForm.addEventListener("submit", async (e) => {
 
   const email = formData.get("email").trim();
   const password = formData.get("password").trim();
+  const confirmPassword = formData.get("confirm-password").trim();
 
   // Kiểm tra dữ liệu nhập vào
   if (!REGEX_EMAIL.test(email)) {
@@ -46,7 +47,13 @@ registerForm.addEventListener("submit", async (e) => {
 
   // Kiểm tra password theo regex trong const.js.
   if (!REGEX_PASSWORD.test(password)) {
-    handleShowToast("Password", "Passsword invalid format", new Date());
+    handleShowToast("Password", "Mật khẩu không đúng định dạng", new Date());
+    return;
+  }
+
+  // So sánh mật khẩu nhập lại với mật khẩu chính.
+  if (confirmPassword !== password) {
+    handleShowToast("Password", "Mật khẩu xác nhận không khớp", new Date());
     return;
   }
 
